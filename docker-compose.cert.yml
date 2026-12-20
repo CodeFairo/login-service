@@ -1,0 +1,51 @@
+services:
+  login-service-cert:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    image: ctrlbiz/login-service:cert
+    container_name: login-service-cert
+
+    restart: unless-stopped
+
+    environment:
+      QUARKUS_PROFILE: cert
+
+      PORT: 8080
+
+      JDBC_URL: ${JDBC_URL}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+
+      AUTH_JWT_ISSUER: ${AUTH_JWT_ISSUER:-https://cert.auth.andextech.org}
+      AUTH_JWT_KEY_ID: ${AUTH_JWT_KEY_ID:-andextech-auth-cert-1}
+      JWT_PRIVATE_KEY_LOCATION: ${JWT_PRIVATE_KEY_LOCATION:-/run/secrets/privateKey.pem}
+      JWT_PUBLIC_KEY_LOCATION: ${JWT_PUBLIC_KEY_LOCATION:-/run/secrets/publicKey.pem}
+
+      CORS_ORIGINS: ${CORS_ORIGINS}
+      AUTH_BOOTSTRAP_SECRET: ${AUTH_BOOTSTRAP_SECRET:-}
+
+      EUREKA_ENABLED: "true"
+      EUREKA_SERVICE_ID: LOGIN-SERVICE-CERT
+      EUREKA_URL: http://eureka-server:8761/eureka
+      EUREKA_INSTANCE_HOST: login-service-cert
+      EUREKA_INSTANCE_PORT: 8080
+
+      TZ: America/Lima
+
+    volumes:
+      - ${JWT_KEYS_HOST_DIR:-./secrets/cert}:/run/secrets:ro
+
+    networks:
+      - ctrlbiz-network
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+
+networks:
+  ctrlbiz-network:
+    external: true
