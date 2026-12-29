@@ -141,7 +141,53 @@ curl -X POST https://api.ctrlbiz.app/cert/identity/api/v1/admin/bootstrap \
 
 ---
 
-## 5. Paso 4: Configurar y Desplegar `terrabiz-frontend` en Firebase Hosting
+## 5. Paso 4: Crear `.env.cert` / `.env.prod` y Levantar `terrabiz-backend`
+
+Dentro de `/opt/ctrlbiz/terrabiz-backend`, copia `.env.example` a `.env.cert` y `.env.prod`:
+
+### `.env.cert`
+```dotenv
+JDBC_URL=jdbc:postgresql://ctrlbiz-db-cert:5432/postgres
+DB_USER=postgres
+DB_PASSWORD=<PASSWORD_POSTGRES_CERT>
+AUTH_JWT_ISSUER=https://cert.auth.andextech.org
+AUTH_JWKS_URL=http://login-service-cert:8080/identity/api/v1/auth/.well-known/jwks.json
+IDENTITY_API_BASE_URL=http://login-service-cert:8080/identity/api
+CORS_ORIGINS=https://terrabiz-cert.web.app,https://terrabiz-cert.firebaseapp.com,https://cert.terrabiz.app
+```
+
+### `.env.prod`
+```dotenv
+JDBC_URL=jdbc:postgresql://ctrlbiz-db:5432/postgres
+DB_USER=postgres
+DB_PASSWORD=<PASSWORD_POSTGRES_PROD>
+AUTH_JWT_ISSUER=https://auth.andextech.org
+AUTH_JWKS_URL=http://login-service-prod:8080/identity/api/v1/auth/.well-known/jwks.json
+IDENTITY_API_BASE_URL=http://login-service-prod:8080/identity/api
+CORS_ORIGINS=https://terrabiz-app.web.app,https://terrabiz-app.firebaseapp.com,https://terrabiz.app,https://www.terrabiz.app
+```
+
+Levanta cada ambiente (requiere que `login-service-*` ya esté activo para validar `JWKS`):
+
+```bash
+cd /opt/ctrlbiz/terrabiz-backend
+
+# 1) Certificacion (registra INMOBILIARIA-SERVICE-CERT en Eureka)
+docker compose --env-file .env.cert -f docker-compose.cert.yml up --build -d
+
+# 2) Produccion (registra INMOBILIARIA-SERVICE en Eureka)
+docker compose --env-file .env.prod -f docker-compose.prod.yml up --build -d
+```
+
+Verifica salud a través del Gateway:
+```bash
+curl -s https://api.ctrlbiz.app/cert/inmobiliaria/api/q/health
+curl -s https://api.ctrlbiz.app/inmobiliaria/api/q/health
+```
+
+---
+
+## 6. Paso 5: Configurar y Desplegar `terrabiz-frontend` en Firebase Hosting
 
 1. En Firebase Console crea el proyecto **`terrabiz-app`** (o el ID de tu preferencia; si usas otro ID, actualizalo en `terrabiz-frontend/.firebaserc`).
 2. Crea el sitio secundario de certificacion y vincula los targets con Firebase CLI:

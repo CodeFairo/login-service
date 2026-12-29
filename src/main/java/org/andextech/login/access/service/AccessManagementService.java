@@ -452,8 +452,9 @@ public class AccessManagementService {
 
         verifyUserManagePermission(targetUser);
 
+        boolean requireChange = request.mustChangePassword() == null || request.mustChangePassword();
         targetUser.setPasswordHash(passwordHasher.hash(request.temporaryPassword().trim()));
-        targetUser.setMustChangePassword(true);
+        targetUser.setMustChangePassword(requireChange);
         targetUser.setFailedAttempts(0);
         targetUser.setLockedUntil(null);
         targetUser.setTokenVersion(targetUser.getTokenVersion() + 1);
@@ -468,7 +469,7 @@ public class AccessManagementService {
                 authContext.getTenantInternalId(),
                 targetUser.getEmail(),
                 null,
-                "Reset by userId=" + authContext.getUserId()
+                "Reset by userId=" + authContext.getUserId() + " mustChangePassword=" + requireChange
         );
     }
 

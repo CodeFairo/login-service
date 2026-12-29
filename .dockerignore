@@ -1,5 +1,9 @@
+# Solo se envia al daemon lo necesario para construir la imagen de aplicacion.
 *
-!target/*-runner
-!target/*-runner.jar
-!target/lib/*
-!target/quarkus-app/*
+!Dockerfile
+!pom.xml
+!mvnw
+!.mvn/
+!.mvn/**
+!src/
+!src/**

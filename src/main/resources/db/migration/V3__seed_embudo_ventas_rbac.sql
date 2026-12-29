@@ -5,7 +5,7 @@
 
 INSERT INTO auth.auth_module (application_id, code, name, description, display_order, is_active)
 SELECT a.id, 'EMBUDO', 'Embudo de Ventas y Agenda',
-       'Pipeline comercial, cadencia de seguimiento y agenda de visitas', 0, TRUE
+       'Pipeline comercial, cadencia de seguimiento y agenda de visitas', 3, TRUE
 FROM auth.auth_application a
 WHERE a.code = 'INMOBILIARIA'
   AND NOT EXISTS (

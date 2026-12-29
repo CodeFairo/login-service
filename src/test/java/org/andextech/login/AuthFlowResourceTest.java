@@ -649,4 +649,59 @@ class AuthFlowResourceTest {
                 .statusCode(403)
                 .body("code", equalTo("SYSTEM_ROLE_IMMUTABLE"));
     }
+
+    @Test
+    @Order(12)
+    void adminPasswordResetRespectsMustChangePasswordFlag() {
+        // 1) Reset con mustChangePassword=false permite login directo (200)
+        given()
+                .contentType(ContentType.JSON)
+                .header("Authorization", "Bearer " + gerenteNorteToken)
+                .body(Map.of(
+                        "temporaryPassword", "DirectPass2026!",
+                        "mustChangePassword", false
+                ))
+                .when()
+                .post("/v1/admin/users/" + asesorUserId + "/reset-temporary-password")
+                .then()
+                .statusCode(204);
+
+        given()
+                .contentType(ContentType.JSON)
+                .body(Map.of(
+                        "identifier", "asesor@inmo.pe",
+                        "password", "DirectPass2026!",
+                        "appCode", "INMOBILIARIA"
+                ))
+                .when()
+                .post("/v1/auth/login")
+                .then()
+                .statusCode(200);
+
+        // 2) Reset con mustChangePassword=true exige cambio obligatorio (403)
+        given()
+                .contentType(ContentType.JSON)
+                .header("Authorization", "Bearer " + gerenteNorteToken)
+                .body(Map.of(
+                        "temporaryPassword", "TempAgain2026!",
+                        "mustChangePassword", true
+                ))
+                .when()
+                .post("/v1/admin/users/" + asesorUserId + "/reset-temporary-password")
+                .then()
+                .statusCode(204);
+
+        given()
+                .contentType(ContentType.JSON)
+                .body(Map.of(
+                        "identifier", "asesor@inmo.pe",
+                        "password", "TempAgain2026!",
+                        "appCode", "INMOBILIARIA"
+                ))
+                .when()
+                .post("/v1/auth/login")
+                .then()
+                .statusCode(403)
+                .body("code", equalTo("PASSWORD_CHANGE_REQUIRED"));
+    }
 }
